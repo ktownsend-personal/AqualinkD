@@ -159,6 +159,10 @@
         var _panel_size = 6;
         var _panel_set = 0;
         var _keep_socket_alive=true;
+        const simulatorElementIds = {
+            Extra_Aux: "Solar_Heater",
+            Spa: "Spa_Mode"
+        };
 
         // See if we are in an iframe and capture focus
         function capture_iframe_focus() {
@@ -347,7 +351,9 @@
             }
 
             for (var obj in data.leds) {
-              if ((led = document.getElementById(obj.toString() + "_led")) == null) {
+              const ledName = simulatorElementIds[obj] || obj;
+              const led = document.getElementById(ledName + "_led");
+              if (led == null) {
                     //console.log("Error " + obj.toString() + " LED not found");
                     //return;
               } else {
@@ -380,7 +386,21 @@
         }
 
         function update_device(data) {
-            for (var obj in data['devices']) {
+            for (const device of data.devices) {
+                const id = simulatorElementIds[device.id] || device.id;
+                const button = document.getElementById(id + "_button");
+                const led = document.getElementById(id + "_led");
+
+                if (!button) continue;
+
+                if (device.name && device.name !== "NONE") {
+                    button.value = device.name;
+                    button.classList.remove("hidden");
+                    if (led) led.classList.remove("hidden");
+                } else if (device.name === "NONE") {
+                    button.classList.add("hidden");
+                    if (led) led.classList.add("hidden");
+                }
             }
         }
 
